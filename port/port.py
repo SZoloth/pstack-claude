@@ -14,11 +14,6 @@ import sys
 LITERAL = [
     ("~/.cursor/rules/pstack-models.mdc", "~/.claude/rules/pstack-models.md"),
     ("pstack-models.mdc", "pstack-models.md"),
-    ("claude-opus-5-5-xhigh", "opus"),
-    ("claude-opus-5-5-high-fast", "opus"),
-    ("claude-opus-5-5-medium-fast", "opus"),
-    ("claude-fable-5-2-high", "fable"),
-    ("opus-fast", "opus"),
     ("gemini-4-neon-xhigh", "codex"),
     ("subagent_type: generalPurpose", "subagent_type: general-purpose"),
     ("`generalPurpose`", "`general-purpose`"),
@@ -64,6 +59,9 @@ LITERAL = [
     ("grok-4.7-medium-fast", "sonnet"),
 ]
 
+# Upstream names exact versions; the Agent tool takes only the family alias, so any version maps to it.
+MODEL_SLUG = re.compile(r"claude-(opus|sonnet|haiku|fable)-\d+(?:-\d+)*-(?:low|medium|high|xhigh|max)(?:-fast)?\b")
+
 REGEX = [
     # Readonly-false lines exist only to keep MCP access; Claude Code subagents keep MCP either way.
     (re.compile(r"^- `readonly`: `false`.*\n", re.M), ""),
@@ -77,6 +75,7 @@ REGEX = [
 
 
 def port_text(text: str) -> str:
+    text = MODEL_SLUG.sub(r"\1", text)
     for old, new in LITERAL:
         text = text.replace(old, new)
     for pattern, new in REGEX:
